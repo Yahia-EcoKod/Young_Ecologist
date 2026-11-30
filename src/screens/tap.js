@@ -10,6 +10,7 @@ export function createTapScreen(ctx) {
       <img class="logoImg" src="assets/logo/logo-round.png" alt="Экотоп">
       <h1 class="logo">Юный Эколог</h1>
     </div>
+    <div class="verTag">v${window.APP_VERSION || '?'}</div>
   `, 'solid sky clickable tap');
 
   const signature = createSignature();
