@@ -382,7 +382,7 @@ html, body {
 .signature {
   --sign-bottom: 7vh;
   --sign-width: min(62vw, 270px);
-  --sign-x: -40px;
+  --sign-x: -20px;
   position: absolute; left: 50%; bottom: calc(var(--sign-bottom) + env(safe-area-inset-bottom, 0px));
   width: var(--sign-width); height: auto; aspect-ratio: 1100 / 363;
   transform: translateX(calc(-50% + var(--sign-x)));
