@@ -1,13 +1,8 @@
-// «Настроение» мира: при неверном ответе мир становится серым и постепенно возвращает цвет.
-// Как это работает: каждый предмет мира получает «серую добавку» в свою раскраску.
-// Одно число (grayUniform) управляет сразу всем миром: 0 — обычные цвета, 1 — чёрно-белый.
 import * as THREE from 'three';
 import { SKY_TOP, SKY_HORIZON, GRAY_MAX, GRAY_IN, GRAY_HOLD, GRAY_OUT } from './config.js';
 
 const grayUniform = { value: 0 };
 
-// Делает материал (раскраску предмета) способным сереть. Герой и окна ворот это не используют,
-// поэтому остаются цветными.
 export function grayable(material) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGray = grayUniform;
@@ -34,14 +29,14 @@ export function createMood(scene, lights, sky) {
     grayUniform.value = level;
     top.copy(topNormal).lerp(topSad, level);
     horizon.copy(horizonNormal).lerp(horizonSad, level);
-    sky.setColors(top, horizon, 1 - level);   // солнце на небе гаснет вместе с цветом
+    sky.setColors(top, horizon, 1 - level);
     scene.fog.color.copy(horizon);
-    lights.hemi.intensity = base.hemi * (1 - 0.25 * level);   // чуть темнее
+    lights.hemi.intensity = base.hemi * (1 - 0.25 * level);
     lights.sun.intensity = base.sun * (1 - 0.25 * level);
   }
 
   return {
-    sadden() { hold = GRAY_HOLD; },       // вызывается при неверном ответе
+    sadden() { hold = GRAY_HOLD; },
     reset() { hold = 0; level = 0; apply(); },
     update(dt) {
       if (hold > 0) {

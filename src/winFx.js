@@ -1,11 +1,8 @@
-// Эффекты экрана победы (около 3 секунд, потом всё затихает):
-// мягкое свечение за героем, блик на медали и несколько мелких искорок вокруг героя.
 import * as THREE from 'three';
 import { WIN_GLOW_PEAK, WIN_GLOW_REST, WIN_SHINE_AT, WIN_GLITTER_FROM, WIN_GLITTER_TO, WIN_GLITTER_RATE } from './config.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-// Круглое пятно света: в центре светло-салатовое, к краям прозрачное
 function glowTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -21,7 +18,6 @@ function glowTexture() {
   return tex;
 }
 
-// Яркость свечения по времени: появляется (0.4-1.2 с), потом медленно успокаивается до WIN_GLOW_REST (к 3.7 с)
 function glowAt(t) {
   if (t < 0.4) return 0;
   if (t < 1.2) return WIN_GLOW_PEAK * (t - 0.4) / 0.8;
@@ -34,7 +30,7 @@ export function createWinFx(scene, particles, medal) {
     new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, fog: false, opacity: 0 }),
   );
-  glow.position.set(0, 1.0, -1.2);   // позади героя, лицом к камере
+  glow.position.set(0, 1.0, -1.2);
   glow.scale.setScalar(3.8);
   glow.visible = false;
   scene.add(glow);

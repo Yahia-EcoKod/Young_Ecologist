@@ -1,11 +1,9 @@
-// Внешний вид героя: мягкая тень под ногами и светлая кромка по краю силуэта (чтобы герой не сливался с фоном).
 import * as THREE from 'three';
 
-const RIM_STRENGTH = 0.2;   // яркость кромки: 0 = нет, 1 = очень яркая
+const RIM_STRENGTH = 0.2;
 
 let shadowMaterial = null;
 
-// Тень-пятно под героем: плоский круг с мягким краем. Одна на всех героев.
 export function makeShadow() {
   if (!shadowMaterial) {
     const canvas = document.createElement('canvas');
@@ -28,7 +26,6 @@ export function makeShadow() {
   return shadow;
 }
 
-// Светлая кромка: края, повёрнутые от камеры, чуть светятся
 export function addRimLight(model) {
   model.traverse((o) => {
     if (!o.isMesh) return;

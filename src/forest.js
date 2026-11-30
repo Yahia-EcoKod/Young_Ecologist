@@ -1,13 +1,9 @@
-// Растущий лес. За каждый верный ответ вырастает одно дерево.
-// Во время игры деревья растут вдали по бокам дороги. На экране конца они вырастают по очереди
-// вокруг героя (так их видно на узком экране телефона).
 import * as THREE from 'three';
 import { QUESTIONS_TO_WIN, TREE_GROW_TIME, END_TREE_DELAY } from './config.js';
 import { KINDS, instance } from './nature.js';
 
-const TREE_UNIT = 0.5;   // размер модели дерева; общий размер дерева задаёт SIZES ниже
+const TREE_UNIT = 0.5;
 
-// Дерево: модель из набора, у соседних деревьев формы разные
 function makeTree(models, i) {
   const g = new THREE.Group();
   const tree = instance(models, KINDS.planted.files[i % KINDS.planted.files.length]);
@@ -16,12 +12,10 @@ function makeTree(models, i) {
   return g;
 }
 
-// Размеры посаженных деревьев (по кругу, плюс небольшой случайный разброс), чтобы лес был разным
 const SIZES = [1.5, 0.95, 1.25, 1.7, 1.05, 1.4];
-const PLANT_Z = -22;   // где вдали вырастает посаженное дерево
-const GONE_Z = 11;     // где оно уже позади камеры и исчезает
+const PLANT_Z = -22;
+const GONE_Z = 11;
 
-// Места деревьев на экране конца: «V» за спиной героя (камера меню видит узкую полосу)
 function endSlot(i) {
   const side = i % 2 ? 1 : -1, r = Math.floor(i / 2);
   const z = -5 - r * 3.2;
@@ -57,10 +51,8 @@ export function createForest(scene, models) {
   }
 
   return {
-    // Новая игра: леса ещё нет
     reset() { layout = 'game'; planted = 0; hideAll(); root.visible = true; },
     hide() { hideAll(); root.visible = false; },
-    // Верный ответ: в ближнем ряду у дороги вырастает дерево (слева и справа по очереди) и едет мимо вместе с миром
     plant() {
       if (planted >= trees.length) return;
       const i = planted++;
@@ -68,14 +60,13 @@ export function createForest(scene, models) {
       const side = i % 2 ? 1 : -1;
       start(i, 0, { x: side * (3.5 + s + Math.random() * 0.5), z: PLANT_Z, s }, true);
     },
-    // Экран конца: лес из n деревьев вырастает заново вокруг героя
     showAtEnd(n) {
       layout = 'end'; hideAll();
       for (let i = 0; i < Math.min(n, trees.length); i++) start(i, i * END_TREE_DELAY, endSlot(i), false);
     },
     update(dt, speed = 0) {
       for (const tree of trees) {
-        if (tree.moving) {                       // посаженное дерево едет вместе с дорогой
+        if (tree.moving) {
           tree.group.position.z += speed * dt;
           if (tree.group.position.z > GONE_Z) { tree.moving = false; tree.active = false; tree.group.visible = false; continue; }
         }

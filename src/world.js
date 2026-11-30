@@ -9,18 +9,17 @@ const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 const pebbleGeo = new THREE.IcosahedronGeometry(0.5, 0);
 const lambert = (c) => grayable(new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
 
-const matRoad = grayable(new THREE.MeshLambertMaterial({ map: createRoadTexture() }));   // цвет земли и пятна рисует roadTexture.js
-const matEdge = lambert(0xcdc07a);      // земляная кромка: светлый переход от дороги к траве, как у тропы в меню
+const matRoad = grayable(new THREE.MeshLambertMaterial({ map: createRoadTexture() }));
+const matEdge = lambert(0xcdc07a);
 const edgeVariants = createEdgeVariants();
 const matPebble = lambert(0xa9a18f);
 const matGrass = lambert(GRASS_COLOR);
-const matGrassDark = lambert(new THREE.Color(GRASS_COLOR).multiplyScalar(0.92));   // чередуется с светлой: так видно скорость
-const matDashes = [3, 5].map((seed) => grayable(new THREE.MeshLambertMaterial({ map: createDashTexture(seed), alphaTest: 0.5 })));   // два рисунка потёртости, чёрточки чередуются
+const matGrassDark = lambert(new THREE.Color(GRASS_COLOR).multiplyScalar(0.92));
+const matDashes = [3, 5].map((seed) => grayable(new THREE.MeshLambertMaterial({ map: createDashTexture(seed), alphaTest: 0.5 })));
 const matWood = lambert(0xb5835a);
 const hillGeo = new THREE.SphereGeometry(1, 14, 8);
 const matHill = lambert(0x86cf78);
 
-// Много одинаковых предметов рисуются «одним махом» — так телефону легче
 function instanced(geometry, material, items) {
   const mesh = new THREE.InstancedMesh(geometry, material, items.length);
   const d = new THREE.Object3D();
@@ -34,12 +33,10 @@ function instanced(geometry, material, items) {
   return mesh;
 }
 
-// Что растёт по бокам одного куска дороги: деревья, кусты, камни, цветы. Каждый кусок получается разным.
-// Ближний ряд (до 6 от дороги) свободен от больших предметов: там вырастают деревья за верные ответы.
 function sceneryPlaces() {
   const places = [];
   const count = (n) => Math.floor(n * SCENERY_DENSITY + Math.random());
-  const zIn = (i, n) => -1 - (i + Math.random()) * (TILE_LEN - 2) / n;   // z внутри своей «клетки», чтобы предметы не слипались
+  const zIn = (i, n) => -1 - (i + Math.random()) * (TILE_LEN - 2) / n;
   for (const side of [-1, 1]) {
     const row = (kind, n, xMin, xMax, sMin, sMax) => {
       const k = count(n);
@@ -56,7 +53,6 @@ function sceneryPlaces() {
   return places;
 }
 
-// Мелкие камешки вдоль краёв дороги (только снаружи крайних дорожек, на ход игры не влияют)
 function edgePebbles() {
   const pebbles = [];
   for (const side of [-1, 1]) {
@@ -68,7 +64,6 @@ function edgePebbles() {
   return pebbles;
 }
 
-// Мягкие холмы далеко впереди по бокам: закрывают край земли на горизонте
 function buildHills() {
   const g = new THREE.Group();
   const hills = [[-30, -78, 16, 6], [34, -82, 20, 8], [-52, -86, 22, 9], [55, -80, 16, 6], [-40, -70, 9, 3.5], [44, -72, 10, 4]];
@@ -82,15 +77,15 @@ function buildHills() {
 }
 
 function buildTile(models, edgeGeometry) {
-  const g = new THREE.Group(); // кусок занимает z от -TILE_LEN до 0
+  const g = new THREE.Group();
   const road = new THREE.Mesh(boxGeo, matRoad);
   road.scale.set(ROAD_HALF * 2, 0.2, TILE_LEN);
   road.position.set(0, -0.1, -TILE_LEN / 2);
   g.add(road);
 
-  g.add(new THREE.Mesh(edgeGeometry, matEdge));   // неровная земляная кромка по обеим сторонам (форма в roadEdge.js)
+  g.add(new THREE.Mesh(edgeGeometry, matEdge));
 
-  for (let k = 0; k < 2; k++) {   // трава двумя полосами: светлая и чуть темнее
+  for (let k = 0; k < 2; k++) {
     const grass = new THREE.Mesh(boxGeo, k ? matGrassDark : matGrass);
     grass.scale.set(70, 0.2, TILE_LEN / 2);
     grass.position.set(0, -0.14, -TILE_LEN / 4 - k * TILE_LEN / 2);

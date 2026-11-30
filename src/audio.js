@@ -1,14 +1,11 @@
-// Звук: короткие звуки (через Web Audio, мгновенно) и музыка (обычный аудио-элемент, он не грузит память).
-// Телефоны разрешают звук только после касания: «будим» его на экране «Нажми, чтобы начать» (unlockAudio).
 import { SFX_FILES, MUSIC_FILES, MUSIC_VOLUME, SFX_VOLUME } from './config.js';
 
-let ctx = null;            // звуковой «движок» браузера
-let master = null;         // общий регулятор громкости звуков
-const buffers = {};        // готовые звуки: имя -> данные
+let ctx = null;
+let master = null;
+const buffers = {};
 const KEY = 'ecolog_music_on';
 
-// Чтобы звук был слышен на iPhone даже при выключенном «беззвучном» переключателе (новые версии iOS)
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* не страшно */ }
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
 
 function getCtx() {
   if (ctx) return ctx;
@@ -28,12 +25,10 @@ export function unlockAudio() {
   if (c && c.state === 'suspended') c.resume().catch(() => {});
 }
 
-// ---------- Короткие звуки ----------
 function decode(c, data) {
   return new Promise((resolve, reject) => c.decodeAudioData(data, resolve, reject));
 }
 
-// Загружает все звуки заранее. Если какого-то файла нет, игра всё равно работает (просто без этого звука).
 export async function loadSounds(onProgress) {
   const c = getCtx();
   const names = Object.keys(SFX_FILES);
@@ -63,15 +58,14 @@ export function playSfx(name) {
   src.start(0);
 }
 
-// ---------- Музыка ----------
 const music = new Audio();
 music.loop = true;
 music.preload = 'auto';
 music.volume = MUSIC_VOLUME;
 
-let wanted = null;   // какая музыка должна играть: 'menu', 'game' или null
-let on = true;       // включена ли музыка кнопкой
-try { on = localStorage.getItem(KEY) !== '0'; } catch (e) { /* без запоминания тоже можно */ }
+let wanted = null;
+let on = true;
+try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
 
 function startWanted() {
   if (!wanted || !on) return;
@@ -80,7 +74,7 @@ function startWanted() {
   if (music.paused) music.play().catch(() => {});
 }
 
-export function playMusic(name) {     // 'menu' или 'game'
+export function playMusic(name) {
   wanted = name;
   startWanted();
 }
@@ -91,16 +85,14 @@ export function stopMusic() {
 export function isMusicOn() { return on; }
 export function setMusicOn(value) {
   on = !!value;
-  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* не страшно */ }
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
   if (on) startWanted(); else music.pause();
 }
 
-// Если игру свернули или переключились на другую вкладку, музыка замолкает
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) music.pause(); else startWanted();
 });
 
-// Звук нажатия для любой кнопки в игре
 document.addEventListener('pointerdown', (e) => {
   if (e.target.closest && e.target.closest('button')) playSfx('click');
 });

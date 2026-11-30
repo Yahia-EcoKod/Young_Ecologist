@@ -1,16 +1,12 @@
-// Интерфейс игрового экрана: верхняя панель, плашка вопроса, колонки ответов, подсказка и окно «Выйти?».
-// Здесь только показ. Правила игры живут в game.js, стили лежат в style.css (блок «Игровой экран»).
 import { makeScreenRoot } from '../ui.js';
 import { IMAGES_DIR } from '../config.js';
 
-// Запускает CSS-анимацию заново (убрать класс, дать браузеру «заметить» и вернуть)
 function replay(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
 }
 
-// Подбираем размер шрифта так, чтобы каждое слово поместилось в колонку целиком (без переносов по буквам)
 function fitWord(word) {
   const col = word.parentElement;
   let size = parseFloat(getComputedStyle(col).fontSize);
@@ -20,8 +16,6 @@ function fitWord(word) {
   }
 }
 
-// onPause и onResume: окно «Выйти?» открылось или закрылось кнопкой «Продолжить» (игру нужно остановить или продолжить)
-// onExit: нажали «Выйти»
 export function createHud({ lives, onPause, onResume, onExit }) {
   const hearts = '<span class="ic ic-heart heart"></span>'.repeat(lives);
   const column = '<div class="col"></div>';
@@ -59,8 +53,8 @@ export function createHud({ lives, onPause, onResume, onExit }) {
   const flashEl = s.$('#flash');
   const hint = s.$('#hint'), wait = s.$('#wait'), dialog = s.$('#dialog'), home = s.$('#home'), topBar = s.$('.hudTop');
   const scorePill = s.$('#scorePill'), scoreEl = s.$('#score');
-  let shownScore = 0, targetScore = 0;   // что написано на панели и сколько должно быть: цифры «добегают» до нужного
-  let resultShown = false;   // пока показан результат ответа, рамку «где стоит герой» не трогаем
+  let shownScore = 0, targetScore = 0;
+  let resultShown = false;
 
   function openDialog() { dialog.classList.add('open'); onPause(); }
   function closeDialog() { dialog.classList.remove('open'); }
@@ -68,7 +62,6 @@ export function createHud({ lives, onPause, onResume, onExit }) {
   s.$('#resume').addEventListener('click', () => { closeDialog(); onResume(); });
   s.$('#leave').addEventListener('click', () => { closeDialog(); onExit(); });
 
-  // Колонка той дорожки, на которой стоит герой, подсвечена
   function setLane(lane) {
     if (resultShown) return;
     colEls.forEach((el, i) => el.classList.toggle('on', i === lane));
@@ -78,9 +71,8 @@ export function createHud({ lives, onPause, onResume, onExit }) {
     show() { s.show(); },
     hide() { s.hide(); },
     closeDialog,
-    setTopVisible(visible) { topBar.style.visibility = visible ? '' : 'hidden'; },   // верхняя панель (очки, прогресс, сердца); на экране конца её нет
+    setTopVisible(visible) { topBar.style.visibility = visible ? '' : 'hidden'; },
 
-    // Очки растут плавно: панель «подпрыгивает», цифры добегают до нового числа (tickScore). Новая игра (меньше прежнего) сбрасывает сразу.
     setScore(n) {
       if (n < shownScore) { shownScore = n; scoreEl.textContent = n; }
       else if (n > targetScore) replay(scorePill, 'bump');
@@ -92,28 +84,23 @@ export function createHud({ lives, onPause, onResume, onExit }) {
       scoreEl.textContent = shownScore;
     },
     setProgress(answered, total) { s.$('#progress').textContent = answered + '/' + total; },
-    // Потерянные сердца серые; сердце, которое только что потерялось, «вздрагивает» (анимация в style.css)
     setLives(n) { heartEls.forEach((el, i) => el.classList.toggle('lost', i >= n)); },
 
-    // Короткая вспышка по краям экрана: 'good' зелёная (верный ответ), 'bad' красная (неверный)
     flash(mode) {
       flashEl.className = 'flash';
-      void flashEl.offsetWidth;   // дать браузеру «заметить» сброс, чтобы анимация началась заново
+      void flashEl.offsetWidth;
       flashEl.classList.add(mode);
     },
 
-    // Подсказка про управление: 'on' показать, 'fade' плавно убрать, 'off' спрятать совсем
     setHint(mode) {
       hint.style.display = mode === 'off' ? 'none' : '';
       hint.style.opacity = mode === 'on' ? '1' : '0';
     },
-    // Крупная надпись по центру («Загрузка заданий…»); null: убрать
     setWait(text) {
       wait.textContent = text || '';
       wait.classList.toggle('open', !!text);
     },
 
-    // Вопрос сверху и ответы колонками внизу (левая колонка = левая дорожка)
     showQuestion(q, lane) {
       resultShown = false;
       s.$('#qtext').textContent = q.text;
@@ -123,7 +110,7 @@ export function createHud({ lives, onPause, onResume, onExit }) {
       colEls.forEach((el, i) => {
         const opt = q.slots[i];
         el.replaceChildren();
-        el.className = opt ? 'col' : 'col closed';   // закрытая дорожка: полосатый барьер, как в мире
+        el.className = opt ? 'col' : 'col closed';
         el.style.fontSize = '';
         if (!opt) return;
         if (opt.type === 'image') {
@@ -139,11 +126,10 @@ export function createHud({ lives, onPause, onResume, onExit }) {
         }
       });
       qbox.classList.add('open'); colsBox.classList.add('open');
-      replay(qbox, 'pop'); replay(colsBox, 'pop');   // плавное появление нового вопроса
-      words.forEach(fitWord);                         // колонки уже видны, можно мерить
+      replay(qbox, 'pop'); replay(colsBox, 'pop');
+      words.forEach(fitWord);
       setLane(lane);
     },
-    // После ответа: правильная колонка зеленеет, выбранная неверная краснеет, у обеих значок ✓ или ✗
     showResult(q, lane) {
       resultShown = true;
       colEls.forEach((el, i) => {

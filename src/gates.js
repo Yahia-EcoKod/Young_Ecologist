@@ -1,15 +1,13 @@
-// Ворота с заданием: рама и три окна на дорожках. В окне картинка или слово.
-// Если вариантов два, третья дорожка закрыта полосатым барьером.
 import * as THREE from 'three';
 import { LANES, REMOVE_Z, GATE_WIN_W, GATE_WIN_H } from './config.js';
 import { getImage } from './images.js';
 import { grayable } from './mood.js';
 
-const PX = 200;                                   // пикселей текстуры на единицу мира
+const PX = 200;
 const W = Math.round(GATE_WIN_W * PX);
 const H = Math.round(GATE_WIN_H * PX);
 const WIN_Y = GATE_WIN_H / 2 + 0.1;
-const POST_X = LANES[2] + GATE_WIN_W / 2 + 0.22;  // стойки по краям
+const POST_X = LANES[2] + GATE_WIN_W / 2 + 0.22;
 
 const planeGeo = new THREE.PlaneGeometry(GATE_WIN_W, GATE_WIN_H);
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -21,7 +19,6 @@ const trunkGeo = new THREE.CylinderGeometry(0.13, 0.17, 1, 7);
 const leafGeo = new THREE.IcosahedronGeometry(1, 0);
 const BEAM_Y = 2.45;
 
-// ---------- Рисуем содержимое окон на холсте ----------
 function roundRect(g, x, y, w, h, r) {
   g.beginPath();
   g.moveTo(x + r, y);
@@ -32,7 +29,6 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-// Цвета окна. Зелёный и красный бывают ТОЛЬКО после ответа, поэтому обычная рамка белая.
 const LOOK = {
   normal: { fill: '#fffaf0', frame: '#ffffff', text: '#25483a' },
   good:   { fill: '#bfe9a8', frame: '#3fa040', text: '#1f4a24' },
@@ -43,12 +39,11 @@ function newCanvas(fill, frame) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = frame; roundRect(g, 0, 0, W, H, 28); g.fill();      // рамка окна
+  g.fillStyle = frame; roundRect(g, 0, 0, W, H, 28); g.fill();
   g.fillStyle = fill; roundRect(g, 10, 10, W - 20, H - 20, 20); g.fill();
   return [c, g];
 }
 
-// Значок в углу окна: галочка или крестик (чтобы было понятно и тем, кто плохо различает красный и зелёный)
 function drawMark(g, mode) {
   const cx = W - 52, cy = 52;
   g.fillStyle = mode === 'good' ? '#2e9e44' : '#d32f2f';
@@ -64,7 +59,6 @@ function drawMark(g, mode) {
   g.stroke();
 }
 
-// Делим слова на строки; null, если какое-то слово не помещается по ширине
 function wrap(g, text, maxW) {
   const lines = [];
   let line = '';
@@ -78,11 +72,10 @@ function wrap(g, text, maxW) {
   return lines;
 }
 
-// Подбираем самый крупный шрифт, при котором слово помещается в окно
 function drawText(g, text, color) {
   const boxW = W - 40, boxH = H - 40;
   let size = 72, lines = null;
-  for (; size >= 14; size -= 2) {   // шрифт уменьшается маленькими шагами, пока каждое слово не поместится целиком
+  for (; size >= 14; size -= 2) {
     g.font = `900 ${size}px Nunito, system-ui, "Segoe UI", Arial, sans-serif`;
     lines = wrap(g, text, boxW);
     if (lines && lines.length * size * 1.12 <= boxH) break;
@@ -125,7 +118,7 @@ function drawBarrier(mode = 'normal') {
     g.closePath(); g.fill();
   }
   g.restore();
-  if (mode !== 'normal') drawMark(g, 'bad');   // выбрали закрытую дорожку: это ошибка
+  if (mode !== 'normal') drawMark(g, 'bad');
   return c;
 }
 
@@ -135,7 +128,6 @@ function makeMat(canvas) {
   return new THREE.MeshBasicMaterial({ map: tex });
 }
 
-// ---------- Ворота в мире ----------
 export function createGates(scene) {
   const root = new THREE.Group();
   scene.add(root);
@@ -149,7 +141,7 @@ export function createGates(scene) {
       m.scale.set(sx, sy, sz); m.position.set(x, y, z);
       group.add(m);
     };
-    for (const x of [-POST_X, POST_X]) {   // стойки-стволы с кронами сверху и кустиками внизу
+    for (const x of [-POST_X, POST_X]) {
       add(trunkGeo, trunkMat, 1, 2.7, 1, x, 1.35);
       add(leafGeo, leafMat, 0.5, 0.4, 0.5, x, 2.8);
       add(leafGeo, leafMat, 0.36, 0.3, 0.36, x - 0.3, 0.22);
@@ -157,10 +149,10 @@ export function createGates(scene) {
     }
     const beamW = POST_X * 2 + 0.5;
     add(boxGeo, plankMat, beamW, 0.34, 0.28, 0, BEAM_Y);
-    for (let k = 0; k < 7; k++) {          // зелёная листва вдоль верхней балки
+    for (let k = 0; k < 7; k++) {
       add(leafGeo, leafMat, 0.26, 0.2, 0.26, (k / 6 - 0.5) * (beamW - 0.4), BEAM_Y + 0.22, 0.04);
     }
-    for (const x of LANES) add(boxGeo, plankMat, GATE_WIN_W + 0.2, GATE_WIN_H + 0.2, 0.08, x, WIN_Y, -0.03);   // деревянная рама окна
+    for (const x of LANES) add(boxGeo, plankMat, GATE_WIN_W + 0.2, GATE_WIN_H + 0.2, 0.08, x, WIN_Y, -0.03);
     for (let i = 0; i < 3; i++) {
       const mat = makeMat(q.slots[i] ? drawOption(q.slots[i]) : drawBarrier());
       mats.push(mat);
@@ -183,9 +175,7 @@ export function createGates(scene) {
       root.add(group);
       gates.push({ q, group, mats, z, done: false });
     },
-    // Ближайшие ворота, через которые герой ещё не пробежал (null, если их нет)
     next() { return gates.find((g) => !g.done) || null; },
-    // Показать результат: правильное окно зеленеет, выбранное неверное краснеет
     reveal(q, chosenLane) {
       const gate = gates.find((x) => x.q === q);
       if (!gate) return;
@@ -198,7 +188,6 @@ export function createGates(scene) {
       }
     },
     clear() { gates.forEach(release); gates = []; },
-    // cb.onGate(q, lane) вызывается в момент, когда герой пробегает ворота; lane: 0, 1 или 2
     update(dt, speed, heroX, cb) {
       const move = speed * dt;
       for (let i = gates.length - 1; i >= 0; i--) {

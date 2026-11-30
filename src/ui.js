@@ -1,4 +1,3 @@
-// Помощник для экранов: создаёт слой на странице, который можно показать или спрятать.
 export function makeScreenRoot(html, extraClass = '') {
   const root = document.createElement('div');
   root.className = 'screen ' + extraClass;

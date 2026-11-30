@@ -1,5 +1,3 @@
-// Экран 4. Выбор раздела: вывеска, три карточки по классам и кнопка «Главная».
-// Фон: лесная сцена главного меню без героя, размытая (класс blurred у холста), сверху лучи света и светлячки.
 import { makeScreenRoot } from '../ui.js';
 import { setCameraMode } from '../cameraRig.js';
 import { state } from '../state.js';
@@ -8,13 +6,11 @@ import { playMusic } from '../audio.js';
 
 const canvas = document.getElementById('game');
 
-// Общая фигура: листик (смотрит вправо от точки 0,0), им украшены карточки
 const DEFS = `
   <svg class="defs" width="0" height="0" aria-hidden="true"><defs>
     <path id="leaf" d="M0 0 C8-15 30-15 40 0 C30 15 8 15 0 0Z M3 0 H34"/>
   </defs></svg>`;
 
-// Деревянная вывеска на двух верёвках
 const SIGN = `
   <svg viewBox="0 0 340 130" aria-hidden="true">
     <defs>
@@ -36,7 +32,6 @@ const SIGN = `
     <circle cx="271" cy="24" r="9" fill="#8B5E34" stroke="#5B3A1A" stroke-width="2"/><circle cx="268" cy="21" r="3" fill="#C9985F" opacity=".7"/>
   </svg>`;
 
-// Украшения карточек: золотые листики, листья-узор, золотой лавр
 const leaf = (x, y, r, k = 1) => `<use href="#leaf" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"/>`;
 const gold = 'fill="#F7C148" stroke="#C98A1B" stroke-width="1.6"';
 const DECOR = [

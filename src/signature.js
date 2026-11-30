@@ -1,12 +1,9 @@
-// Подпись, которая «пишется» ручкой по траектории оригинальной подписи.
-// Как это работает: невидимая «ручка» рисует линию по траектории (signatureData.js), а картинка подписи
-// показывается только там, где ручка уже прошла. Так сохраняются толщина и изгибы оригинала.
 import { SIGNATURE_SIZE, SIGNATURE_STROKES } from './signatureData.js';
 
-const WRITE_SECONDS = 3.2;   // сколько секунд пишется вся подпись
-const PEN_WIDTH = 17;        // ширина «ручки» в пикселях картинки: чуть шире линии подписи, чтобы открыть её целиком
+const WRITE_SECONDS = 3.2;
+const PEN_WIDTH = 17;
 const IMAGE_URL = 'assets/logo/signature.png';
-const MIN_WEIGHT = 20;       // самым коротким штрихам (точка) тоже нужно немного времени
+const MIN_WEIGHT = 20;
 
 export function createSignature() {
   const [width, height] = SIGNATURE_SIZE;
@@ -19,7 +16,6 @@ export function createSignature() {
   image.src = IMAGE_URL;
   let frameId = 0;
 
-  // Для каждого штриха считаем длину по отрезкам и «вес» времени: длинный и медленный штрих пишется дольше
   const strokes = SIGNATURE_STROKES.map(({ points, speed, ease }) => {
     const lengths = [0];
     for (let i = 2; i < points.length; i += 2) {
@@ -47,7 +43,6 @@ export function createSignature() {
     }
   }
 
-  // progress: 0 (пусто) ... 1 (подпись целиком)
   function draw(progress) {
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = 'round';
@@ -63,14 +58,14 @@ export function createSignature() {
       tracePath(stroke, fraction);
       ctx.stroke();
     }
-    ctx.globalCompositeOperation = 'source-in';   // оставляем картинку только там, где прошла ручка
+    ctx.globalCompositeOperation = 'source-in';
     ctx.drawImage(image, 0, 0, width, height);
     ctx.globalCompositeOperation = 'source-over';
   }
 
   function finish() {
     draw(1);
-    canvas.classList.add('done');   // после письма включается мягкое свечение
+    canvas.classList.add('done');
   }
 
   function play() {

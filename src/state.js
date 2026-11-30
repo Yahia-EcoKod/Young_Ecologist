@@ -1,5 +1,4 @@
-// То, что игра помнит между экранами.
 export const state = {
-  heroIndex: 0,   // какой герой выбран (0-5)
-  section: null,  // выбранный раздел: '1-4', '5-8' или '9-11'
+  heroIndex: 0,
+  section: null,
 };

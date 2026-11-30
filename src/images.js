@@ -1,8 +1,7 @@
-// Картинки вопросов: загружаем заранее, чтобы в игре ничего не мигало.
 import { IMAGES_DIR } from './config.js';
 
-const promises = new Map();   // путь -> обещание загрузки
-const loaded = new Map();     // путь -> готовая картинка
+const promises = new Map();
+const loaded = new Map();
 
 function loadImage(path) {
   if (promises.has(path)) return promises.get(path);
@@ -20,7 +19,6 @@ export function preloadImages(paths) {
   return Promise.all([...new Set(paths)].map(loadImage));
 }
 
-// Готовая картинка или null (если ещё не загрузилась или файла нет)
 export function getImage(path) {
   return loaded.get(path) || null;
 }

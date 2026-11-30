@@ -1,5 +1,3 @@
-// Препятствия и семена. Они появляются вдали и «едут» навстречу герою вместе с дорогой.
-// Правило: в одном ряду всегда остаётся хотя бы одна свободная дорожка.
 import * as THREE from 'three';
 import { LANES, SPAWN_Z, REMOVE_Z, ROW_GAP, HIT_DX } from './config.js';
 import { grayable } from './mood.js';
@@ -7,7 +5,6 @@ import { grayable } from './mood.js';
 const lambert = (c, extra = {}) => grayable(new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra }));
 const box = new THREE.BoxGeometry(1, 1, 1);
 
-// Полосатая доска для ограждения: наклонные полосы кремового и тёплого красного цвета
 function stripedBoard() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 32;
@@ -31,14 +28,13 @@ const M = {
   nut: lambert(0xe8a94a, { emissive: 0x5a3a08 }), acornCap: lambert(0x7b4a24), stem: lambert(0x5d3a1a),
 };
 const postGeo = new THREE.CylinderGeometry(0.09, 0.11, 1, 6);
-const discGeo = new THREE.CylinderGeometry(1, 1, 1, 20);   // овал для дыры: размеры задаются масштабом
+const discGeo = new THREE.CylinderGeometry(1, 1, 1, 20);
 const pebbleGeo = new THREE.IcosahedronGeometry(0.1, 0);
 const nutGeo = new THREE.SphereGeometry(0.2, 7, 5);
-const capGeo = new THREE.SphereGeometry(0.235, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2);   // половинка шара: «шапочка» желудя
+const capGeo = new THREE.SphereGeometry(0.235, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2);
 const tipGeo = new THREE.ConeGeometry(0.05, 0.1, 5);
 const stemGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.12, 5);
 
-// Мягкое золотое свечение за желудем (одно на все желуди)
 const haloMat = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -59,7 +55,7 @@ function part(geo, mat, sx, sy, sz, x, y, z) {
   return m;
 }
 
-function makeFence() {            // дорожное ограждение: две опоры и две полосатые доски
+function makeFence() {
   const g = new THREE.Group();
   for (const x of [-0.72, 0.72]) {
     g.add(part(postGeo, M.wood, 1, 1.05, 1, x, 0.52, 0));
@@ -69,18 +65,18 @@ function makeFence() {            // дорожное ограждение: дв
   g.add(part(box, M.board, 1.8, 0.28, 0.1, 0, 0.46, 0));
   return g;
 }
-function makeHole() {             // дыра в дороге: овал с песчаным краем, внутри темнее и глубже
+function makeHole() {
   const g = new THREE.Group();
   g.add(part(discGeo, M.rim, 0.95, 0.08, 1.45, 0, 0.04, 0));
   g.add(part(discGeo, M.pit, 0.75, 0.08, 1.2, 0, 0.06, 0));
   g.add(part(discGeo, M.pitDeep, 0.55, 0.08, 0.92, 0, 0.08, 0));
-  for (let i = 0; i < 6; i++) {   // камешки по краю
+  for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 0.4;
     g.add(part(pebbleGeo, M.pebble, 1, 0.7, 1, Math.cos(a) * 0.98, 0.1, Math.sin(a) * 1.5));
   }
   return g;
 }
-function makeSeed() {             // семя выглядит как желудь: золотистый орех, тёмная шапочка, хвостик
+function makeSeed() {
   const g = new THREE.Group();
   g.add(part(nutGeo, M.nut, 1, 1.25, 1, 0, -0.06, 0));
   g.add(part(tipGeo, M.nut, 1, 1, 1, 0, -0.33, 0).rotateX(Math.PI));
@@ -93,7 +89,6 @@ function makeSeed() {             // семя выглядит как желуд
   return g;
 }
 
-// half — «половина глубины»: насколько близко по z к герою предмет считается задетым
 const TYPES = {
   fence: { make: makeFence, half: 0.35 },
   hole:  { make: makeHole,  half: 0.9 },
@@ -125,7 +120,7 @@ export function createTrack(scene) {
   }
 
   function spawnRow(z, safeOnly) {
-    if (safeOnly || Math.random() < 0.45) {       // ряд только с семенами
+    if (safeOnly || Math.random() < 0.45) {
       seedLine(pick([0, 1, 2]), z, 6);
       lastFree = null;
       return;
@@ -133,7 +128,6 @@ export function createTrack(scene) {
     const blocks = Math.random() < 0.3 ? 2 : 1;
     let free;
     if (blocks === 2) {
-      // Свободная дорожка должна быть недалеко от прошлой свободной, чтобы успеть перебежать
       const ok = [0, 1, 2].filter((f) => !lastFree || lastFree.every((p) => Math.abs(f - p) <= 1));
       free = [pick(ok)];
     } else {
@@ -156,11 +150,9 @@ export function createTrack(scene) {
     reset() {
       clear();
       travel = 0; lastFree = null; skipRows = 0;
-      spawnRow(-35, true);   // первый ряд безопасный: только семена
+      spawnRow(-35, true);
     },
     clear,
-    // cb.onSeed(position) — семя собрано (position: где оно было); cb.onHit(type) — задели ограждение или упали в дыру
-    // cb.wantGate() — «пора ставить ворота?»; cb.spawnGate(z) — поставить их; cb.onRow() — обычный ряд добавлен
     update(dt, speed, heroX, cb) {
       time += dt;
       const move = speed * dt;
@@ -171,7 +163,7 @@ export function createTrack(scene) {
         it.mesh.position.z = it.z;
         if (it.type === 'seed') {
           it.mesh.position.y = 0.7 + Math.sin(time * 4 + it.z) * 0.08;
-          it.mesh.rotation.y = time * 3;   // желудь крутится
+          it.mesh.rotation.y = time * 3;
         }
         if (!it.done && Math.abs(it.z) < TYPES[it.type].half && Math.abs(it.x - heroX) < HIT_DX) {
           it.done = true;
@@ -185,9 +177,9 @@ export function createTrack(scene) {
       while (travel >= ROW_GAP) {
         const z = SPAWN_Z + (travel - ROW_GAP);
         if (skipRows > 0) {
-          skipRows--;                                  // пустой ряд после ворот: время выдохнуть
+          skipRows--;
         } else if (cb.wantGate && cb.wantGate()) {
-          cb.spawnGate(z);                             // вместо препятствий — ворота с заданием
+          cb.spawnGate(z);
           skipRows = 1; lastFree = null;
         } else {
           spawnRow(z, false);

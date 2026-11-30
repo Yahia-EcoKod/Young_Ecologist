@@ -1,4 +1,3 @@
-// Экран 1. Заставка и загрузка: логотип, который покачивается, полоска и проценты.
 import { makeScreenRoot } from '../ui.js';
 
 export function createLoadingScreen() {
@@ -9,7 +8,7 @@ export function createLoadingScreen() {
     <div class="bar"><div class="barFill" id="barFill"></div></div>
   `, 'solid sky');
   s.show();
-  document.getElementById('boot')?.remove();   // убираем статичную заставку из index.html
+  document.getElementById('boot')?.remove();
 
   return {
     setProgress(p) {

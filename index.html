@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/icons_logo/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/logo/logo-round.png">
 <link rel="stylesheet" href="style.css">
-<!-- Библиотека three.js лежит в папке lib, поэтому игра работает и без интернета -->
+
 <script type="importmap">
 {
   "imports": {
@@ -28,7 +28,6 @@
 <div id="frame">
   <canvas id="game"></canvas>
   <div id="ui">
-    <!-- Заставка, которая видна сразу, пока грузятся скрипты. Её заменяет экран загрузки из loading.js -->
     <div id="boot" class="screen solid sky" style="display:flex">
       <img class="logoImg" src="assets/logo/logo-round.png" alt="Экотоп">
       <h1 class="logo">Юный Эколог</h1>
@@ -39,8 +38,6 @@
   <div id="debug"></div>
 </div>
 <script>
-  // Убираем заставку #boot, как только игра создаст свой первый экран (экран загрузки).
-  // Это страховка: работает, даже если loading.js не обновлён.
   (function () {
     var ui = document.getElementById('ui'), boot = document.getElementById('boot');
     if (!ui || !boot) return;
@@ -51,9 +48,7 @@
 </script>
 <script type="module" src="src/main.js"></script>
 <script>
-  // Нужно, чтобы Chrome предложил «Установить приложение» (без значка Chrome на иконке)
   if ('serviceWorker' in navigator) {
-    // updateViaCache:'none' — всегда проверять свежий sw.js; update() — искать новую версию при запуске и при возврате в игру
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       reg.update();
       document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update(); });

@@ -1,18 +1,16 @@
-// Камера. Три режима: «меню» (герой крупно спереди), «игра» (вид сзади сверху) и «конец» (герой в верхней части экрана, внизу карточка).
 import * as THREE from 'three';
 import { SHAKE_TIME, SHAKE_POWER } from './config.js';
 
 let mode = 'menu';
-const base = new THREE.Vector3();   // где камера стоит без тряски
-let shake = 0;                      // сколько секунд ещё трясёмся
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // если в телефоне включено «уменьшить движение», тряски нет
+const base = new THREE.Vector3();
+let shake = 0;
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function setCameraMode(camera, newMode) {
   mode = newMode; shake = 0;
   applyCamera(camera);
 }
 
-// Удар: камера коротко дрожит, дрожь затихает к концу
 export function shakeCamera() { if (!calm) shake = SHAKE_TIME; }
 export function updateShake(camera, dt) {
   if (shake <= 0) return;
@@ -30,10 +28,9 @@ export function applyCamera(camera) {
   } else if (mode === 'end') {
     camera.fov = 40;
     camera.position.set(0, 1.4, 7.6);
-    camera.lookAt(0, 0, 0);               // смотрим ниже героя, поэтому на экране он поднимается вверх
+    camera.lookAt(0, 0, 0);
   } else {
     camera.fov = 70;
-    // Расстояние почти одинаковое на всех экранах, чтобы скорость выглядела одинаково
     const tanHalfH = Math.tan(THREE.MathUtils.degToRad(35)) * camera.aspect;
     const dist = THREE.MathUtils.clamp(3.4 / tanHalfH, 10, 11);
     camera.position.set(0, 2.6 + dist * 0.35, dist);

@@ -1,5 +1,3 @@
-// Экран 2. «Нажми, чтобы начать».
-// Телефоны не разрешают звук без касания, поэтому звук «просыпается» именно здесь.
 import { makeScreenRoot } from '../ui.js';
 import { unlockAudio } from '../audio.js';
 import { createSignature } from '../signature.js';

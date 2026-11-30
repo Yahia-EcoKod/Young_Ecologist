@@ -1,12 +1,7 @@
-// Юный Эколог — офлайн-режим (service worker).
-// Как это работает:
-//  1) При первой установке (нужен интернет) сохраняет в память телефона ВСЕ файлы игры: модели, картинки, звуки, шрифты, вопросы.
-//  2) Дальше игра открывается без интернета («режим в самолёте»).
-//  3) Когда ты выкладываешь новую версию: меняешь номер в version.js -> телефон сам скачивает обновление и удаляет старое.
-importScripts('version.js');                      // задаёт self.APP_VERSION и self.ASSETS_REV
+importScripts('version.js');
 
-const APP_CACHE = 'ecotop-app-' + self.APP_VERSION;       // код игры: меняется с каждой версией (маленький, ~0.3 МБ)
-const ASSETS_CACHE = 'ecotop-assets-' + self.ASSETS_REV;  // модели, картинки, звуки, шрифты (~19 МБ): качаются заново, только если поменять ASSETS_REV
+const APP_CACHE = 'ecotop-app-' + self.APP_VERSION;
+const ASSETS_CACHE = 'ecotop-assets-' + self.ASSETS_REV;
 
 const APP_FILES = [
   './',
@@ -484,7 +479,6 @@ const ASSET_FILES = [
 
 const abs = (p) => new URL(p, self.registration.scope).href;
 
-// Скачивает файлы пачками по 6 штук и кладёт в кэш. Если хоть один не скачался — установка считается неудачной и повторится позже.
 async function addAll(cache, files, fresh) {
   const queue = files.slice();
   async function worker() {
@@ -500,19 +494,16 @@ async function addAll(cache, files, fresh) {
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
-    // Код игры — всегда свежий с сервера
     await addAll(await caches.open(APP_CACHE), APP_FILES, true);
-    // Тяжёлые файлы — докачиваем только те, которых ещё нет (если установка прервалась, продолжит с того же места)
     const assets = await caches.open(ASSETS_CACHE);
     const have = new Set((await assets.keys()).map((r) => r.url));
     await addAll(assets, ASSET_FILES.filter((f) => !have.has(abs(f))), false);
-    await self.skipWaiting();                    // новая версия включается сразу при следующем запуске игры
+    await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // Удаляем кэши старых версий
     for (const k of await caches.keys()) {
       if (k.startsWith('ecotop-') && k !== APP_CACHE && k !== ASSETS_CACHE) await caches.delete(k);
     }
@@ -520,7 +511,6 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-// mp3 для <audio> приходит кусками (заголовок Range) — отдаём нужный кусок из кэша, иначе музыка не заработает без интернета
 async function rangeResponse(req, res) {
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
   if (!m) return res;
@@ -541,7 +531,6 @@ async function rangeResponse(req, res) {
   });
 }
 
-// Вопросы: если есть интернет — берём свежие (и обновляем копию), если нет — из памяти
 async function networkFirst(req) {
   const cache = await caches.open(APP_CACHE);
   try {
@@ -550,7 +539,7 @@ async function networkFirst(req) {
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000)),
     ]);
     if (res.ok) { cache.put(req, res.clone()); return res; }
-  } catch (err) { /* нет сети — берём копию */ }
+  } catch (err) {}
   const hit = await cache.match(req, { ignoreSearch: true });
   return hit || new Response('{}', { status: 503 });
 }
@@ -559,11 +548,11 @@ async function handle(req) {
   const url = new URL(req.url);
   if (url.pathname.endsWith('/data/questions.json')) return networkFirst(req);
 
-  let hit = await caches.match(req, { ignoreSearch: true });       // ignoreSearch: чтобы ссылка с ?debug=1 тоже работала
+  let hit = await caches.match(req, { ignoreSearch: true });
   if (!hit && req.mode === 'navigate') hit = await caches.match(abs('index.html'));
   if (hit) return req.headers.has('range') ? rangeResponse(req, hit) : hit;
 
-  try {                                                              // чего нет в списке — берём из сети и запоминаем
+  try {
     const res = await fetch(req);
     if (res.ok && res.status === 200) (await caches.open(APP_CACHE)).put(req, res.clone());
     return res;

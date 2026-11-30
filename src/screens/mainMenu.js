@@ -1,12 +1,9 @@
-// Главное меню: 3D-герой на полянке. Стрелки и клавиши меняют героя, палец вращает его,
-// касание включает «номер» (анимацию), «Играть» ведёт к выбору раздела.
 import { makeScreenRoot } from '../ui.js';
 import { setCameraMode } from '../cameraRig.js';
 import { state } from '../state.js';
 import { HEROES, SHOW_FIRST_DELAY, SHOW_EVERY, MENU_SPIN_SPEED, MENU_SPIN_BACK_DELAY, MENU_SWITCH_TIME } from '../config.js';
 import { playMusic, isMusicOn, setMusicOn } from '../audio.js';
 
-// Цвет кнопки звука: звук включён - мягкий янтарный, выключен - приглушённый сине-серый.
 const SOUND_BTN_CSS = `
 #music { background: #F59E32 !important; transition: background .2s; }
 #music.off { background: #6F8092 !important; }`;
@@ -18,7 +15,7 @@ function ensureSoundBtnStyle() {
   document.head.appendChild(st);
 }
 
-const SLIDE_DIST = 3.2;   // с какого расстояния по бокам герои выезжают и куда уезжают
+const SLIDE_DIST = 3.2;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 export function createMainMenuScreen(ctx) {
@@ -33,17 +30,16 @@ export function createMainMenuScreen(ctx) {
     <button class="btn play" id="play">Играть</button>
   `, 'overlay');
 
-  let current = null;    // герой, который сейчас стоит на сцене
-  let leaving = null;    // герой, который уходит со сцены при смене
-  let slide = 1;         // 0..1: как далеко зашла смена героя
-  let slideDir = 1;      // 1: новый герой приезжает справа, -1: слева
-  let spin = 0;          // поворот героя в радианах (0 = лицом к игроку)
-  let spinIdle = 0;      // сколько секунд прошло с последнего движения пальцем
-  let dragging = false;  // тянут ли героя пальцем прямо сейчас
-  let showTimer = 0;     // через сколько секунд герой покажет следующий «номер»
-  let showIdx = 0;       // какой «номер» из списка героя играем
+  let current = null;
+  let leaving = null;
+  let slide = 1;
+  let slideDir = 1;
+  let spin = 0;
+  let spinIdle = 0;
+  let dragging = false;
+  let showTimer = 0;
+  let showIdx = 0;
 
-  // Герой показывает следующую анимацию из своего списка (HEROES[...].show в config.js)
   function playNext() {
     if (!current) return;
     const list = HEROES[state.heroIndex].show || [];
@@ -54,7 +50,7 @@ export function createMainMenuScreen(ctx) {
   }
 
   function show(index, dir) {
-    if (leaving) ctx.scene.remove(leaving.root);   // прошлая смена ещё не закончилась
+    if (leaving) ctx.scene.remove(leaving.root);
     leaving = current;
     state.heroIndex = index;
     current = ctx.heroes[index];
@@ -65,7 +61,7 @@ export function createMainMenuScreen(ctx) {
     spin = 0;
     spinIdle = 0;
     showTimer = SHOW_FIRST_DELAY;
-    showIdx = Math.floor(Math.random() * 3);   // каждый раз начинаем с разного «номера»
+    showIdx = Math.floor(Math.random() * 3);
     s.$('#heroName').textContent = current.name;
     s.root.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === index));
   }
@@ -98,7 +94,7 @@ export function createMainMenuScreen(ctx) {
       ctx.input.setHandlers({
         drag: (dx) => { dragging = true; spin += dx * MENU_SPIN_SPEED; spinIdle = 0; },
         dragEnd: () => { dragging = false; },
-        tap: () => playNext(),         // касание: герой показывает новый «номер»
+        tap: () => playNext(),
         key: (dir) => change(dir),
       });
     },
@@ -117,7 +113,6 @@ export function createMainMenuScreen(ctx) {
       showTimer -= dt;
       if (showTimer <= 0) playNext();
 
-      // Смена героя: старый уезжает в сторону, новый приезжает с другой
       if (slide < 1) slide = Math.min(1, slide + dt / MENU_SWITCH_TIME);
       const k = easeOut(slide);
       current.root.position.x = slideDir * SLIDE_DIST * (1 - k);
@@ -127,7 +122,6 @@ export function createMainMenuScreen(ctx) {
         if (slide >= 1) { ctx.scene.remove(leaving.root); leaving = null; }
       }
 
-      // Вращение: после паузы герой плавно возвращается лицом к игроку по кратчайшему пути
       if (!dragging) {
         spinIdle += dt;
         if (spinIdle > MENU_SPIN_BACK_DELAY && spin !== 0) {

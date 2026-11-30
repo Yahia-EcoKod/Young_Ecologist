@@ -1,5 +1,3 @@
-// Небо: огромный купол вокруг сцены. Вверху синее, к горизонту светлеет, в стороне лёгкое солнце.
-// Цвета неба меняет mood.js (при ошибке небо серое), поэтому снаружи нужен только setColors.
 import * as THREE from 'three';
 import { SKY_TOP, SKY_HORIZON } from './config.js';
 
@@ -20,10 +18,10 @@ const fragmentShader = `
     vec3 dir = normalize(vDir);
     vec3 col = mix(uHorizon, uTop, smoothstep(-0.05, 0.4, dir.y));
     float d = max(dot(dir, uSunDir), 0.0);
-    col += vec3(1.0, 0.93, 0.7) * pow(d, 60.0) * 0.35 * uSun;   // мягкое сияние вокруг солнца
-    col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.9992, 0.9996, d) * uSun);   // сам диск
+    col += vec3(1.0, 0.93, 0.7) * pow(d, 60.0) * 0.35 * uSun;
+    col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.9992, 0.9996, d) * uSun);
     gl_FragColor = vec4(col, 1.0);
-    #include <colorspace_fragment>   // перевод цвета в тот вид, в котором его показывает экран
+    #include <colorspace_fragment>
   }`;
 
 export function createSky(scene) {
@@ -38,7 +36,7 @@ export function createSky(scene) {
     side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 24, 12), material);
-  dome.renderOrder = -1;      // рисуется первым, всё остальное поверх
+  dome.renderOrder = -1;
   dome.frustumCulled = false;
   scene.add(dome);
 

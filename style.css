@@ -1,4 +1,3 @@
-/* Юный Эколог 2.0: общий стиль. Палитра и правила света описаны в docs/game-spec-v2.md (раздел 6) */
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url("assets/fonts/static/Nunito-Black.ttf"); }
 @font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url("assets/fonts/static/Nunito-Bold.ttf"); }
 @font-face { font-family: Nunito; font-weight: 400; font-display: swap; src: url("assets/fonts/static/Nunito-Regular.ttf"); }
@@ -16,7 +15,6 @@
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%;
   overflow: hidden;
-  /* Фон за игровым окном (виден на ноутбуке по бокам). Картинка: assets/background/eco-bg.jpg; цвет - запасной, пока она грузится */
   background: #0F7A3C url("assets/background/eco-bg.jpg") center / cover no-repeat;
   touch-action: none; overscroll-behavior: none;
   -webkit-user-select: none; user-select: none;
@@ -25,9 +23,7 @@ html, body {
   font-weight: 700;
   color: #fff;
 }
-/* Игровое окно: по центру, на телефоне во весь экран */
 #frame { position: fixed; top: 0; bottom: 0; left: 0; right: 0; margin: 0 auto; background: #BFE6FB; overflow: hidden;
-  /* Ширина «как у телефона» задана сразу в CSS (0.62 = MAX_FRAME_ASPECT из config.js), чтобы окно не прыгало, пока грузится JS */
   width: min(100vw, calc(100vh * 0.62));
   width: min(100vw, calc(100dvh * 0.62)); }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -39,7 +35,6 @@ html, body {
   text-shadow: 0 1px 4px rgba(0,0,0,.7);
 }
 
-/* Экраны */
 .screen {
   position: absolute; inset: 0; flex-direction: column; align-items: center;
   box-sizing: border-box; text-align: center;
@@ -47,7 +42,6 @@ html, body {
   pointer-events: none;
 }
 .screen.solid { justify-content: center; pointer-events: auto; color: var(--ink); }
-/* Небо и луг: фон загрузки и экрана «Нажми» */
 .screen.sky {
   background:
     radial-gradient(120% 40% at 20% 62%, #9FD868 0, rgba(159,216,104,0) 70%),
@@ -71,13 +65,11 @@ html, body {
 .logo { font-size: clamp(40px, 12vw, 56px); font-weight: 900; line-height: .95; margin: 0 0 20px; color: #25603A; text-shadow: 0 3px 0 rgba(255,255,255,.55), 0 6px 10px rgba(0,0,0,.18); }
 .big { font-size: 26px; font-weight: 700; margin: 0; }
 .title { font-size: 34px; font-weight: 900; margin: 8px 0 0; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-@keyframes pulse { 50% { transform: scale(1.05); } }   /* нужна кнопке «Начать игру» */
+@keyframes pulse { 50% { transform: scale(1.05); } }
 
-/* Полоска загрузки */
 .bar { width: 70%; max-width: 320px; height: 22px; border-radius: 11px; background: rgba(255,255,255,.75); margin-top: 16px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.2), 0 0 0 3px rgba(255,255,255,.6); }
 .barFill { width: 0; height: 100%; border-radius: 11px; background: linear-gradient(#52B152, #2E8B3A); box-shadow: inset 0 2px 0 rgba(255,255,255,.45); transition: width .2s; }
 
-/* Кнопки: крупные, мягкий градиент, светлая кромка сверху, мягкая тень снизу */
 .btn, .arrow, .card {
   pointer-events: auto; font: inherit; border: 0; cursor: pointer;
   -webkit-appearance: none; appearance: none;
@@ -128,7 +120,6 @@ html, body {
 .dot.on { background: var(--sun); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.35); transform: scale(1.3); }
 
 .cards { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2.2vh, 18px); width: 100%; max-width: 420px; }
-/* Вывеска «Выбери свой класс»: доска на верёвках, рисуется в sectionSelect.js (SVG) */
 .sign { position: relative; width: min(100%, 340px); margin-top: 36px; }
 .sign svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
 .sign h2 {
@@ -137,7 +128,6 @@ html, body {
   text-shadow: -2px 0 #5B4012, 2px 0 #5B4012, 0 -2px #5B4012, 0 2px #5B4012, -1.5px -1.5px #5B4012, 1.5px -1.5px #5B4012, -1.5px 1.5px #5B4012, 1.5px 1.5px #5B4012, 0 4px 5px rgba(0,0,0,.4);
 }
 .defs { position: absolute; }
-/* Лучи света и светлячки поверх размытого леса */
 .screen.fx {
   background:
     radial-gradient(circle at 16% 24%, rgba(255,255,205,.95) 0 2px, transparent 4px),
@@ -154,21 +144,17 @@ html, body {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: clamp(80px, 12.5vh, 108px); border-radius: 30px; border: 4px solid;
 }
-/* блик сверху, как у стекла */
 .card::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 44%; border-radius: 24px 24px 50% 50% / 24px 24px 28px 28px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.04)); pointer-events: none; }
-/* 1-4: пастельный зелёный → золотисто-жёлтый, золотисто-оранжевая рамка */
 .card:nth-child(1) {
   --ol: transparent; color: #24482F; border-color: #FFC24A #F2A22A #D98418 #F2A22A;
   background: linear-gradient(100deg, #C7EBBE 0%, #E6EFB6 45%, #F8E29C 100%);
   box-shadow: inset 0 0 0 2px rgba(255,238,170,.9), inset 0 0 16px rgba(255,226,120,.85), 0 0 10px rgba(246,166,35,.4), 0 8px 14px rgba(0,0,0,.28);
 }
-/* 5-8: лазурный → глубокий бирюзовый, синяя рамка, голубое свечение */
 .card:nth-child(2) {
   --ol: #0A4A66; color: #fff; border-color: #6ADAF2 #2C7BDC #1B4DA6 #2C7BDC;
   background: radial-gradient(circle at 26% 50%, rgba(110,250,250,.8) 0, transparent 38%), linear-gradient(100deg, #1B84BE 0%, #17A5B6 48%, #0C6A93 100%);
   box-shadow: inset 0 0 0 2px rgba(255,222,140,.8), inset 0 0 18px rgba(120,215,255,.7), 0 8px 14px rgba(0,0,0,.3);
 }
-/* 9-11: янтарный → терракотовый, золотая рамка, лавр и искорки */
 .card:nth-child(3) {
   --ol: #6B2A10; color: #FFEFD0; border-color: #FFD76E #F2B23C #D88A1B #F2B23C;
   background: linear-gradient(100deg, #C9481F 0%, #E8742E 48%, #B2361D 100%);
@@ -187,7 +173,6 @@ html, body {
 .deco.tr { top: -2px; right: -2px; }
 .deco.bl { bottom: -2px; left: -2px; }
 
-/* Значки Phosphor Fill: файл лежит в assets/icons, цвет берётся из color текста */
 .ic { display: inline-block; flex: none; width: 1.25em; height: 1.25em; margin-right: 8px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .arrow .ic { margin: 0; width: 1em; height: 1em; }
 .ic-play { --icon: url("assets/icons/play-fill.svg"); }
@@ -201,14 +186,9 @@ html, body {
 .ic-check { --icon: url("assets/icons/mark-check.svg"); }
 .ic-cross { --icon: url("assets/icons/mark-cross.svg"); }
 
-/* Размытый фон на экране выбора раздела (масштаб прячет светлую кайму по краям) */
 #game { transition: filter .3s; }
 #game.blurred { filter: blur(6px); transform: scale(1.08); }
 
-/* ===== Экран «Нажми»: логотип с названием чуть выше центра, кнопка внизу =====
-   Что менять:
-   --tap-up      - насколько логотип с названием выше центра (0vh = ровно по центру, больше = выше)
-   --tap-bottom  - отступ кнопки «Начать игру» от нижнего края (больше = кнопка выше) */
 .screen.tap {
   --tap-up: 6vh;
   --tap-bottom: 50px;
@@ -218,7 +198,6 @@ html, body {
 }
 .tapTop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(var(--tap-up) * 2); }
 
-/* Кнопка «Начать игру»: тот же стиль, что у кнопки «Играть» в главном меню (.btn.play) */
 .btn-start {
   display: inline-flex; align-items: center; justify-content: center; margin: 0; box-sizing: border-box;
   min-height: 64px; min-width: 200px; padding: 0 36px; white-space: nowrap;
@@ -239,11 +218,9 @@ html, body {
 .btn-start:active { animation: none; transform: translateY(2px) scale(.97); }
 @media (prefers-reduced-motion: reduce) { .btn-start { animation: none; } }
 
-/* ===== Игровой экран (hud.js) ===== */
 .arrow.mini { width: clamp(38px, 11vw, 44px); height: clamp(38px, 11vw, 44px); font-size: 22px; }
 .arrow .ic-house { color: #fff; }
 
-/* Верхняя панель: слева домик и очки, в середине прогресс, справа сердца */
 .hudTop { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 10px; right: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .hudLeft { display: flex; align-items: center; gap: 6px; }
 .pill {
@@ -260,7 +237,6 @@ html, body {
 .pill .heart.lost { color: #B9BFC2; animation: heartLose .5s ease; }
 @keyframes heartLose { 30% { transform: scale(1.5); } 60% { transform: scale(.8); } }
 
-/* Вопрос: кремовая плашка сверху, картинка внутри под текстом */
 .qbox { position: absolute; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 54px); left: 10px; right: 10px; display: none; }
 .qbox.open { display: block; }
 .qplate {
@@ -271,7 +247,6 @@ html, body {
 .qtext { margin: 0; font-size: clamp(17px, 5vw, 25px); font-weight: 700; line-height: 1.15; }
 .qimg { display: none; height: clamp(56px, 11vh, 96px); max-width: 60%; object-fit: contain; border-radius: 12px; border: 3px solid #fff; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 
-/* Ответы: три колонки внизу, левая колонка = левая дорожка */
 .cols { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: none; gap: 10px; }
 .cols.open { display: flex; }
 .col {
@@ -288,7 +263,6 @@ html, body {
 .col.good { background: #BFE9A8; border-color: var(--green); box-shadow: 0 0 0 2px #9ED88A, 0 5px 10px rgba(0,0,0,.28); }
 .col.bad { background: #F6B3AA; border-color: #E0675B; box-shadow: 0 0 0 2px #F0958A, 0 5px 10px rgba(0,0,0,.28); }
 .col.dim { opacity: .45; }
-/* Значок ✓ или ✗ в углу колонки: видно и тем, кто плохо различает красный и зелёный */
 .badge { position: absolute; top: -13px; right: -9px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
 .badge .ic { margin: 0; width: 16px; height: 16px; color: #fff; }
 .badge.good { background: var(--green); }
@@ -298,7 +272,6 @@ html, body {
 @keyframes qIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
 @keyframes colsIn { from { opacity: 0; transform: translateY(18px); } }
 
-/* Подсказка про управление и надпись «Загрузка заданий…» */
 .hintPill, .waitText {
   position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92%; box-sizing: border-box; margin: 0;
   padding: 8px 16px; border-radius: 22px; font-weight: 700; line-height: 1.2; color: var(--ink); background: rgba(252,240,219,.92);
@@ -308,17 +281,14 @@ html, body {
 .waitText { display: none; top: 42%; font-size: clamp(20px, 5.6vw, 26px); font-weight: 900; }
 .waitText.open { display: block; }
 
-/* Панель очков «подпрыгивает», когда очки растут */
 .pill.bump { animation: bump .3s ease-out; }
 @keyframes bump { 40% { transform: scale(1.18); } }
 
-/* Вспышка по краям экрана после ответа (поверх игры, нажатиям не мешает) */
 .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .flash.good { background: radial-gradient(ellipse at center, transparent 50%, rgba(63,160,64,.6) 100%); animation: flashOut .55s ease-out; }
 .flash.bad { background: radial-gradient(ellipse at center, transparent 50%, rgba(224,103,91,.65) 100%); animation: flashOut .55s ease-out; }
 @keyframes flashOut { from { opacity: 1; } to { opacity: 0; } }
 
-/* Окно «Выйти из игры?»: игра на паузе, пока игрок не выберет */
 .dialog { position: absolute; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; box-sizing: border-box; padding: 20px; background: rgba(15,45,30,.5); pointer-events: auto; }
 .dialog.open { display: flex; animation: fadeIn .2s ease-out; }
 .dialogCard {
@@ -331,12 +301,10 @@ html, body {
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes dialogIn { from { opacity: 0; transform: scale(.92); } }
 
-/* ===== Экран конца игры (endCard.js) ===== */
 .endScreen { justify-content: flex-end; align-items: center; overflow: hidden; background: transparent; pointer-events: auto; padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 14px); }
 .endScreen.lost { background: linear-gradient(rgba(20,40,30,.15), rgba(20,40,30,.45)); }
 .endBanner { display: none; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 22px); font-size: clamp(40px, 13vw, 56px); font-weight: 900; line-height: 1; letter-spacing: 1px; animation: bannerPop .6s cubic-bezier(.2,.9,.3,1.3) both; }
 .endScreen.won .endBanner { display: block; }
-/* Золотые буквы с тёмно-зелёной обводкой: обводка на самом тексте, золото поверх него */
 .endBanner span { position: relative; display: inline-block; color: var(--green-dark); -webkit-text-stroke: .2em var(--green-dark); text-shadow: 0 .09em 0 #14502A, 0 .14em .2em rgba(0,0,0,.3); }
 .endBanner span::after {
   content: attr(data-t); position: absolute; left: 0; top: 0; -webkit-text-stroke: 0; text-shadow: none; color: transparent;
@@ -372,13 +340,6 @@ html, body {
   .col { transition: none; }
 }
 
-/* ===== Подпись автора на экране «Нажми» =====
-   Как управлять местом и размером (меняйте только эти три числа):
-   --sign-bottom  - высота над нижним краем: меньше = ниже, больше = выше (сейчас 7vh; vh = процент высоты экрана)
-   --sign-width   - ширина, то есть размер подписи (сейчас 62% ширины экрана, но не больше 270 пикселей)
-   --sign-x       - сдвиг вбок: плюс вправо, минус влево (0px = ровно по центру)
-   Скорость письма и толщина «ручки» меняются в src/signature.js (WRITE_SECONDS, PEN_WIDTH).
-   Саму подпись рисует код в signature.js, потом включается мягкое свечение (класс done). */
 .signature {
   --sign-bottom: 7vh;
   --sign-width: min(62vw, 270px);
@@ -387,7 +348,6 @@ html, body {
   width: var(--sign-width); height: auto; aspect-ratio: 1100 / 363;
   transform: translateX(calc(-50% + var(--sign-x)));
   pointer-events: none;
-  /* тонкая зелёная тень, чтобы белая подпись читалась на светлом лугу */
   filter: drop-shadow(0 1px 1px rgba(31, 107, 52, .5)) drop-shadow(0 0 2px rgba(255, 255, 255, .5));
 }
 .signature.done { animation: signGlow 3.2s ease-in-out infinite; }
@@ -396,5 +356,4 @@ html, body {
 }
 @media (prefers-reduced-motion: reduce) { .signature.done { animation: none; } }
 
-/* Добавь в самый конец style.css: маленькая надпись с версией на экране «Нажми, чтобы начать» */
 .verTag { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); text-align: center; font-size: 12px; font-weight: 700; color: #fff; opacity: .6; pointer-events: none; }

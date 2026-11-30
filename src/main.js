@@ -1,5 +1,3 @@
-// Юный Эколог — точка входа. Здесь собирается сцена и переключаются экраны.
-// Каждый экран лежит в своём файле в папке screens.
 import * as THREE from 'three';
 import { SKY_HORIZON, MAX_FRAME_ASPECT, FOG_NEAR, FOG_FAR } from './config.js';
 import { applyCamera } from './cameraRig.js';
@@ -20,20 +18,19 @@ import { createSectionSelectScreen } from './screens/sectionSelect.js';
 import { createGameScreen } from './screens/game.js';
 
 const params = new URLSearchParams(location.search);
-const SHOW_DEBUG = params.get('debug') === '1'; // счётчик FPS виден только по ссылке с ?debug=1
+const SHOW_DEBUG = params.get('debug') === '1';
 
 const frame = document.getElementById('frame');
 const canvas = document.getElementById('game');
 const debugEl = document.getElementById('debug');
 if (!SHOW_DEBUG) debugEl.style.display = 'none';
 
-// ---------- Сцена ----------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); // ограничение разрешения
-renderer.shadowMap.enabled = false;                                    // настоящих теней нет
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.shadowMap.enabled = false;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(SKY_HORIZON, FOG_NEAR, FOG_FAR);   // вдали всё растворяется в цвет горизонта (числа в config.js)
+scene.fog = new THREE.Fog(SKY_HORIZON, FOG_NEAR, FOG_FAR);
 const sky = createSky(scene);
 const hemi = new THREE.HemisphereLight(0xe3f4ff, 0x9bd37a, 1.5);
 scene.add(hemi);
@@ -43,7 +40,6 @@ scene.add(sun);
 
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 120);
 
-// Игровое окно: на телефоне занимает весь экран, на широком экране — узкая колонка по центру
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   const fw = Math.min(w, Math.round(h * MAX_FRAME_ASPECT));
@@ -57,15 +53,14 @@ window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 
-// ---------- Общие части для экранов ----------
 const ctx = {
   scene, camera,
-  mood: createMood(scene, { hemi, sun }, sky),   // серый мир при ошибке
+  mood: createMood(scene, { hemi, sun }, sky),
   input: createInput(canvas),
   heroes: [],
   world: null,
   menuStage: null,
-  forest: null,     // растущий лес
+  forest: null,
   questions: [],
   goTo: (name) => goTo(name),
 };
@@ -80,13 +75,12 @@ function goTo(name) {
   active.enter();
 }
 
-// ---------- Главный цикл ----------
 const clock = new THREE.Clock();
 let fpsTime = 0, fpsFrames = 0;
 
 function frameLoop() {
   requestAnimationFrame(frameLoop);
-  const dt = Math.min(clock.getDelta(), 0.1); // защита от «скачка» после паузы
+  const dt = Math.min(clock.getDelta(), 0.1);
   if (active && active.update) active.update(dt);
   renderer.render(scene, camera);
 
@@ -99,19 +93,18 @@ function frameLoop() {
   }
 }
 
-// ---------- Запуск ----------
 async function start() {
   if (location.protocol === 'file:') {
     loading.showError('Откройте игру по ссылке (из интернета), а не двойным щелчком по файлу.');
     return;
   }
   try {
-    ctx.heroes = await loadHeroes((p) => loading.setProgress(p * 0.6));            // 60% полоски: модели героев
-    const nature = await loadNature((p) => loading.setProgress(0.6 + p * 0.25));   // 25%: деревья, кусты, камни
+    ctx.heroes = await loadHeroes((p) => loading.setProgress(p * 0.6));
+    const nature = await loadNature((p) => loading.setProgress(0.6 + p * 0.25));
     ctx.world = createWorld(scene, nature);
     ctx.menuStage = createMenuStage(scene, nature);
     ctx.forest = createForest(scene, nature);
-    await loadSounds((p) => loading.setProgress(0.85 + p * 0.15));                 // 15%: короткие звуки
+    await loadSounds((p) => loading.setProgress(0.85 + p * 0.15));
   } catch (err) {
     console.error(err);
     loading.showError('Проверьте интернет и обновите страницу.');
@@ -125,7 +118,7 @@ async function start() {
     return;
   }
   screens.tap = createTapScreen(ctx);
-  screens.hero = createMainMenuScreen(ctx);   // ключ 'hero' = главное меню (так его вызывают tap.js и game.js)
+  screens.hero = createMainMenuScreen(ctx);
   screens.section = createSectionSelectScreen(ctx);
   screens.game = createGameScreen(ctx);
 

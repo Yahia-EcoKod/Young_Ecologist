@@ -1,4 +1,3 @@
-// Вопросы: загрузка из data/questions.json, выбор заданий для одной игры, подготовка к показу.
 import { QUESTIONS_URL } from './config.js';
 
 export async function loadQuestions() {
@@ -18,8 +17,6 @@ function shuffle(arr) {
   return a;
 }
 
-// Выбор заданий: берём по кругу из каждой категории, чтобы они перемешивались поровну.
-// Это правило можно поменять здесь, остальная игра не затронется.
 export function pickQuestions(all, section, count) {
   const pool = all.filter((q) => q.grades.includes(section) && q.correctIndex !== null);
   const byCategory = new Map();
@@ -35,11 +32,9 @@ export function pickQuestions(all, section, count) {
       if (l.length) picked.push(l.pop());
     }
   }
-  return shuffle(picked);   // в игре одно и то же задание не повторяется
+  return shuffle(picked);
 }
 
-// Готовим вопрос к показу: перемешиваем ответы и раскладываем по трём дорожкам.
-// slots[i] — ответ на дорожке i (0 — левая) или null, если дорожка закрыта барьером.
 export function prepareQuestion(q) {
   const order = shuffle(q.options.map((o, i) => ({ o, ok: i === q.correctIndex })));
   const closed = order.length === 2 ? Math.floor(Math.random() * 3) : -1;
@@ -54,7 +49,6 @@ export function prepareQuestion(q) {
   return { id: q.id, text: q.text, image: q.image, slots, correctLane };
 }
 
-// Какие картинки нужны для вопроса (чтобы загрузить заранее)
 export function imagesOf(pq) {
   const list = pq.image ? [pq.image] : [];
   for (const o of pq.slots) if (o && o.type === 'image') list.push(o.value);

@@ -1,11 +1,7 @@
-// Экран конца игры (победа или поражение). Героя, лес и свет показывает 3D-сцена (game.js), здесь только слой интерфейса:
-// сверху золотая надпись «ПОБЕДА!» (только при победе), внизу кремовая карточка с кольцом результата, очками, желудями и кнопками
-// (после победы только «Главная», после поражения ещё и «Ещё раз»).
 import { makeScreenRoot } from '../ui.js';
 
-const RING_LENGTH = 2 * Math.PI * 36;   // длина окружности кольца (радиус 36 в разметке)
+const RING_LENGTH = 2 * Math.PI * 36;
 
-// Склонение по-русски: 1 очко, 2 очка, 5 очков
 function plural(n, one, few, many) {
   const last2 = n % 100, last = n % 10;
   if (last2 > 10 && last2 < 15) return many;
@@ -43,7 +39,7 @@ export function createEndCard({ onAgain, onHome }) {
     show({ won, correct, total, score, seeds }) {
       s.root.classList.toggle('won', won);
       s.root.classList.toggle('lost', !won);
-      s.$('#again').style.display = won ? 'none' : '';   // после победы остаётся одна кнопка «Главная»
+      s.$('#again').style.display = won ? 'none' : '';
       s.$('#endTitle').textContent = won ? 'Ты — Юный эколог!' : 'Сердца закончились';
       s.$('#ringText').textContent = `${correct}/${total}`;
       s.$('#endScore').textContent = score.toLocaleString('ru-RU');
@@ -51,7 +47,6 @@ export function createEndCard({ onAgain, onHome }) {
       s.$('#endSeeds').textContent = seeds;
       s.$('#endSeedsLabel').textContent = plural(seeds, 'желудь', 'желудя', 'желудей');
 
-      // Кольцо заполняется плавно: сначала пустое, потом до нужной доли
       ring.style.transition = 'none';
       ring.style.strokeDasharray = `0 ${RING_LENGTH}`;
       s.show();

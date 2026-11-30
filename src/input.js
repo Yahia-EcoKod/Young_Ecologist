@@ -1,11 +1,4 @@
-// Управление: свайп, перетаскивание, касание половины экрана, стрелки и A/D.
-// Экран сам решает, что делать: ему достаточно передать функции в setHandlers().
-//   swipe(dir)  — dir = -1 (влево) или 1 (вправо)
-//   drag(dx)    — палец тянут по экрану: на сколько пикселей сдвинулся (если задан, свайпа нет)
-//   dragEnd()   — палец отпустили после перетаскивания
-//   tap(side)   — side = -1 (левая половина) или 1 (правая)
-//   key(dir)    — стрелки и A/D
-const SWIPE_MIN = 24; // сколько пикселей пальцу пройти, чтобы это считалось свайпом или перетаскиванием
+const SWIPE_MIN = 24;
 
 export function createInput(canvas) {
   let h = {};
@@ -13,7 +6,7 @@ export function createInput(canvas) {
 
   canvas.addEventListener('pointerdown', (e) => {
     down = true; swiped = false; startX = lastX = e.clientX; startY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);   // следим за пальцем, даже если он ушёл за край окна
+    canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!down) return;
@@ -53,7 +46,6 @@ export function createInput(canvas) {
     if (h.key) h.key(dir);
   });
 
-  // Запрет прокрутки и увеличения во время игры (особенно для iPhone)
   const stop = (e) => e.preventDefault();
   document.addEventListener('touchmove', stop, { passive: false });
   document.addEventListener('gesturestart', stop);

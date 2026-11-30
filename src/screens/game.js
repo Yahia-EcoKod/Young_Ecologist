@@ -1,5 +1,3 @@
-// Экран 5. Игра: бег по дороге, семена, ограждения, дыры, ворота с заданиями, сердца и очки.
-// Здесь правила и ход игры. Интерфейс (панель, вопрос, ответы, окно «Выйти?») рисует hud.js, экран конца endCard.js.
 import * as THREE from 'three';
 import { setCameraMode, shakeCamera, updateShake } from '../cameraRig.js';
 import { state } from '../state.js';
@@ -26,19 +24,17 @@ export function createGameScreen(ctx) {
   const particles = createParticles(ctx.scene, ctx.camera);
   const winFx = createWinFx(ctx.scene, particles, medal);
   let hero = null;
-  let feet = [];        // кости стоп героя: за ними следим, чтобы пыль вылетала в момент шага
+  let feet = [];
   const _fp = new THREE.Vector3();
   let laneIndex = 1, heroX = 0, speed = SPEED_START, hintTimer = 0;
   let lives = LIVES, score = 0, seeds = 0, invuln = 0, finished = false;
-  let freeze = 0;       // пока больше нуля, герой играет Hit_B или Death_A, а мир стоит
-  let paused = false;   // открыто окно «Выйти?»: всё стоит, пока игрок не выберет
-  // задания
+  let freeze = 0;
+  let paused = false;
   let queue = [], gatesSpawned = 0, rowsSinceGate = 0, answered = 0, correctCount = 0;
   let shownGate = null, waiting = false, runToken = 0;
-  // ответ, конец игры
-  let feedback = 0;     // сколько ещё секунд показывать красное/зелёное внизу
-  let ending = null;    // {won, t}: игра уже решена, ждём паузу перед экраном конца
-  let endWon = false, endTime = 0;   // победа ли на экране конца и сколько секунд он уже показан
+  let feedback = 0;
+  let ending = null;
+  let endWon = false, endTime = 0;
 
   const hud = createHud({
     lives: LIVES,
@@ -61,7 +57,6 @@ export function createGameScreen(ctx) {
     hud.showQuestion(q, laneIndex);
     hud.setHint('fade');
   }
-  // После ответа: тот же вопрос, но с зелёной и красной колонками
   function showFeedbackUi(q, lane) {
     if (!shownGate || shownGate.q !== q) showGateUi(q);
     shownGate = null;
@@ -69,16 +64,14 @@ export function createGameScreen(ctx) {
     hud.showResult(q, lane);
   }
 
-  // Игра решена (победа или конец сердец). Ещё немного бежим, чтобы ребёнок увидел результат последнего ответа.
   function scheduleEnd(won, delay) {
     if (ending || finished) return;
     ending = { won, t: delay };
   }
 
-  // Показываем экран конца: герой лицом к игроку, лес вырастает вокруг него
   function endRun(won) {
     finished = true; ending = null; feedback = 0; freeze = 0;
-    stopMusic(); playSfx(won ? 'victory' : 'gameOver');   // музыка замолкает, играет звук победы или проигрыша
+    stopMusic(); playSfx(won ? 'victory' : 'gameOver');
     hud.hideQuestion(); shownGate = null;
     gates.clear(); track.clear();
     ctx.mood.reset();
@@ -87,42 +80,40 @@ export function createGameScreen(ctx) {
     setCameraMode(ctx.camera, 'end');
     hero.root.visible = true;
     hero.root.position.set(0, 0, 0);
-    hero.root.rotation.set(0, 0, 0);          // лицом к игроку
+    hero.root.rotation.set(0, 0, 0);
     hero.root.scale.setScalar(1);
     hero.mixer.timeScale = 1;
     endWon = won; endTime = 0;
-    particles.clear();                                    // остатки частиц с дороги на экране конца не нужны
+    particles.clear();
     if (won) {
-      hero.setPose(hero.hasJoyClip ? 'joy' : 'idle');   // радость: прыжки (если анимации нет, герой подпрыгивает, см. update)
-      medal.attach(hero.root, hero.chest);                // медаль на груди
-      winFx.start();                                      // свечение, блик медали, искорки
+      hero.setPose(hero.hasJoyClip ? 'joy' : 'idle');
+      medal.attach(hero.root, hero.chest);
+      winFx.start();
     } else {
-      hero.setPose('idle');                              // поражение: спокойная поза ожидания
+      hero.setPose('idle');
     }
     ctx.forest.showAtEnd(correctCount);
     hud.setHint('off');
-    hud.setTopVisible(false);                             // на экране конца верхней панели нет, есть своя кнопка «Главная»
+    hud.setTopVisible(false);
     endCard.show({ won, correct: correctCount, total: queue.length, score, seeds });
   }
 
-  // force: неверный ответ отнимает сердце всегда, даже во время мерцания после ошибки
   function loseHeart(force = false) {
     if (finished || ending) return;
     if (!force && invuln > 0) return;
     lives--;
-    playSfx(force ? 'wrong' : 'collision');   // неверный ответ или удар/дыра
-    if (!force) shakeCamera();                // тряска камеры только при ударе и падении в дыру
+    playSfx(force ? 'wrong' : 'collision');
+    if (!force) shakeCamera();
     renderHud();
     if (lives <= 0) {
-      // Сердца закончились: герой играет Death_A, мир стоит, потом экран конца
       invuln = 0; hero.root.visible = true;
       const len = hero.death() ? hero.clipLength('Death_A') : 0;
-      freeze = 999;                                         // мир стоит до экрана конца
+      freeze = 999;
       scheduleEnd(false, Math.max(len + 0.3, force ? FEEDBACK_TIME : 0.5));
     } else if (force) {
-      invuln = INVULN_TIME;                                 // неверный ответ: только мерцание, без анимации
+      invuln = INVULN_TIME;
     } else if (hero.hitB()) {
-      freeze = hero.clipLength('Hit_B');                    // удар или дыра: Hit_B, герой и мир стоят, мерцания нет
+      freeze = hero.clipLength('Hit_B');
     }
   }
 
@@ -147,7 +138,7 @@ export function createGameScreen(ctx) {
     renderHud();
     if (!queue.length) { hud.setWait('Для этого раздела пока нет заданий'); return; }
     await preloadImages(queue.flatMap(imagesOf));
-    if (token !== runToken) return;          // игрок уже ушёл с экрана
+    if (token !== runToken) return;
     hud.setWait(null);
 
     gatesSpawned = 0; rowsSinceGate = 0;
@@ -155,7 +146,7 @@ export function createGameScreen(ctx) {
     hero.root.visible = true;
     hero.root.position.set(0, 0, 0);
     hero.root.scale.setScalar(1);
-    hero.root.rotation.set(0, Math.PI, 0);   // спиной к камере
+    hero.root.rotation.set(0, Math.PI, 0);
     hero.mixer.timeScale = 1;
     hero.setPose('run');
     findFeet();
@@ -176,27 +167,25 @@ export function createGameScreen(ctx) {
   const events = {
     onSeed(at) { if (ending) return; score += SEED_POINTS; seeds++; playSfx('seed'); particles.sparks(at.x, at.y, at.z); renderHud(); },
     onHit() { loseHeart(); },
-    // дорога спрашивает, пора ли ставить ворота
     wantGate() { return !ending && gatesSpawned < queue.length && rowsSinceGate >= GATE_EVERY_ROWS; },
     spawnGate(z) { gates.spawn(queue[gatesSpawned++], z); rowsSinceGate = 0; },
     onRow() { rowsSinceGate++; },
-    // герой пробежал ворота по дорожке lane
     onGate(q, lane) {
       if (ending || finished) return;
-      const ok = lane === q.correctLane;   // на закрытой дорожке correctLane не совпадёт: считается ошибкой
+      const ok = lane === q.correctLane;
       answered++;
-      gates.reveal(q, lane);               // окна в мире: правильное зеленеет, выбранное неверное краснеет
-      showFeedbackUi(q, lane);             // то же внизу экрана
+      gates.reveal(q, lane);
+      showFeedbackUi(q, lane);
       if (ok) {
         correctCount++; score += CORRECT_POINTS;
         playSfx('correct');
-        ctx.forest.plant();                // вырастает дерево
-        hud.flash('good');                 // зелёная вспышка по краям экрана
-        particles.leaves(hero.root.position.x, 1.2, 0);   // листья взлетают вокруг героя
+        ctx.forest.plant();
+        hud.flash('good');
+        particles.leaves(hero.root.position.x, 1.2, 0);
       } else {
-        ctx.mood.sadden();                 // мир сереет и потом возвращает цвет
-        hud.flash('bad');                  // красная вспышка по краям экрана
-        loseHeart(true);                   // сердце теряется, герой мерцает
+        ctx.mood.sadden();
+        hud.flash('bad');
+        loseHeart(true);
       }
       renderHud();
       if (!ending && answered >= queue.length) scheduleEnd(true, FEEDBACK_TIME);
@@ -204,15 +193,12 @@ export function createGameScreen(ctx) {
   };
 
 
-  // Находим кости стоп героя (имена вида foot.l / footR; пальцы ног toes пропускаем)
   function findFeet() {
     feet = [];
     hero.root.traverse((o) => {
       if (o.isBone && /foot/i.test(o.name) && !/toe/i.test(o.name)) feet.push({ bone: o, y: null, dy: 0, min: 1e9, max: -1e9, cool: 0 });
     });
   }
-  // Шаг: стопа дошла до нижней точки (до этого опускалась, теперь поднимается) - пыль из-под этой ноги.
-  // Если костей стоп не нашлось, пыль идёт по таймеру, как раньше.
   function footDust(dt) {
     if (!feet.length) { particles.dust(dt, heroX); return; }
     const k = Math.max(0, Math.min(1, (speed - SPEED_START) / (SPEED_MAX - SPEED_START)));
@@ -222,7 +208,7 @@ export function createGameScreen(ctx) {
       if (f.y !== null) {
         const dy = _fp.y - f.y;
         f.min = Math.min(f.min, _fp.y); f.max = Math.max(f.max, _fp.y);
-        const low = _fp.y < f.min + 0.35 * (f.max - f.min);   // стопа действительно внизу, а не в верхней точке шага
+        const low = _fp.y < f.min + 0.35 * (f.max - f.min);
         if (f.dy < 0 && dy >= 0 && low && f.max - f.min > 0.04 && f.cool <= 0) {
           particles.step(_fp.x, _fp.z, k);
           f.cool = 0.1;
@@ -270,7 +256,7 @@ export function createGameScreen(ctx) {
       particles.update(dt, (finished || freeze > 0) ? 0 : speed);
       updateShake(ctx.camera, dt);
       hud.tickScore(dt);
-      if (finished) {                                    // экран конца: лес растёт, герой стоит или радуется
+      if (finished) {
         hero.mixer.update(dt);
         if (endWon) {
           endTime += dt;
@@ -281,7 +267,6 @@ export function createGameScreen(ctx) {
         return;
       }
 
-      // Пауза: герой доигрывает Hit_B или Death_A, дорога, ворота и лес стоят
       if (freeze > 0) {
         freeze -= dt;
         ctx.mood.update(dt);
@@ -299,7 +284,6 @@ export function createGameScreen(ctx) {
       speed = Math.min(SPEED_MAX, speed + SPEED_GROWTH * dt);
       ctx.world.update(dt, speed);
 
-      // Плавный переход между дорожками
       const diff = LANES[laneIndex] - heroX;
       heroX += diff * Math.min(1, 12 * dt);
       hero.root.position.x = heroX;
@@ -311,7 +295,6 @@ export function createGameScreen(ctx) {
       gates.update(dt, speed, heroX, events);
       if (finished) return;
 
-      // Вопрос и ответы на экране: для ближайших ворот. После ответа несколько секунд показываем результат.
       if (feedback > 0) {
         feedback -= dt;
         if (feedback <= 0) { feedback = 0; hud.hideQuestion(); }
@@ -323,7 +306,6 @@ export function createGameScreen(ctx) {
         }
       }
 
-      // Мерцание после неверного ответа
       if (invuln > 0) {
         invuln -= dt;
         hero.root.visible = invuln <= 0 ? true : Math.floor(invuln / 0.08) % 2 === 0;
@@ -333,7 +315,6 @@ export function createGameScreen(ctx) {
       hero.mixer.update(dt);
       footDust(dt);
 
-      // Пауза перед экраном конца закончилась
       if (ending) {
         ending.t -= dt;
         if (ending.t <= 0) endRun(ending.won);
