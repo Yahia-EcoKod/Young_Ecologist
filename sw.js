@@ -46,6 +46,10 @@ const APP_FILES = [
 ];
 
 const ASSET_FILES = [
+  'assets/ui/board-1.webp',
+  'assets/ui/board-2.webp',
+  'assets/ui/board-3.webp',
+  'assets/ui/sign.webp',
   'assets/audio/music/music_game.mp3',
   'assets/audio/music/music_menu.mp3',
   'assets/audio/sfx/button_click.mp3',
@@ -539,7 +543,7 @@ async function networkFirst(req) {
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000)),
     ]);
     if (res.ok) { cache.put(req, res.clone()); return res; }
-  } catch (err) {}
+  } catch (err) {  }
   const hit = await cache.match(req, { ignoreSearch: true });
   return hit || new Response('{}', { status: 503 });
 }

@@ -5,7 +5,7 @@ let master = null;
 const buffers = {};
 const KEY = 'ecolog_music_on';
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {  }
 
 function getCtx() {
   if (ctx) return ctx;
@@ -65,7 +65,7 @@ music.volume = MUSIC_VOLUME;
 
 let wanted = null;
 let on = true;
-try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {  }
 
 function startWanted() {
   if (!wanted || !on) return;
@@ -85,7 +85,7 @@ export function stopMusic() {
 export function isMusicOn() { return on; }
 export function setMusicOn(value) {
   on = !!value;
-  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {  }
   if (on) startWanted(); else music.pause();
 }
 

@@ -119,59 +119,38 @@ html, body {
 .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.6); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s, background .2s; }
 .dot.on { background: var(--sun); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.35); transform: scale(1.3); }
 
-.cards { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2.2vh, 18px); width: 100%; max-width: 420px; }
-.sign { position: relative; width: min(100%, 340px); margin-top: 36px; }
-.sign svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
-.sign h2 {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; text-align: center;
-  font-size: clamp(26px, 8vw, 34px); font-weight: 900; line-height: 1.05; color: #FCE9A6;
-  text-shadow: -2px 0 #5B4012, 2px 0 #5B4012, 0 -2px #5B4012, 0 2px #5B4012, -1.5px -1.5px #5B4012, 1.5px -1.5px #5B4012, -1.5px 1.5px #5B4012, 1.5px 1.5px #5B4012, 0 4px 5px rgba(0,0,0,.4);
-}
-.defs { position: absolute; }
-.screen.fx {
-  background:
-    radial-gradient(circle at 16% 24%, rgba(255,255,205,.95) 0 2px, transparent 4px),
-    radial-gradient(circle at 82% 14%, rgba(255,255,205,.85) 0 2px, transparent 4px),
-    radial-gradient(circle at 64% 40%, rgba(255,255,205,.8) 0 1.5px, transparent 3.5px),
-    radial-gradient(circle at 30% 52%, rgba(255,255,205,.7) 0 1.5px, transparent 3.5px),
-    radial-gradient(circle at 90% 62%, rgba(255,255,205,.8) 0 2px, transparent 4px),
-    radial-gradient(circle at 8% 78%, rgba(255,255,205,.8) 0 2px, transparent 4px),
-    linear-gradient(112deg, transparent 6%, rgba(255,250,190,.30) 18%, transparent 30%, rgba(255,250,190,.2) 44%, transparent 56%);
+.cards {
+  --card-w: min(100%, 405px, 46vh);
+  --card-tuck: 0.06;
+  --cards-y: -3vh;
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0; width: 100%; position: relative; top: var(--cards-y);
 }
 
-.card {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: clamp(80px, 12.5vh, 108px); border-radius: 30px; border: 4px solid;
+.sign { position: relative; width: min(92%, 340px, 42vh); aspect-ratio: 649 / 300; margin-top: 40px; }
+.sign img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
+.sign h2 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: clamp(24px, 7.6vw, 33px); font-weight: 900; line-height: 1.05; }
+.sign h2, .card {
+  --outline: #5B3410;
+  color: #FFEFC2;
+  text-shadow: -2px 0 var(--outline), 2px 0 var(--outline), 0 -2px var(--outline), 0 2px var(--outline), -1.5px -1.5px var(--outline), 1.5px -1.5px var(--outline), -1.5px 1.5px var(--outline), 1.5px 1.5px var(--outline), 0 4px 5px rgba(0,0,0,.4);
 }
-.card::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 44%; border-radius: 24px 24px 50% 50% / 24px 24px 28px 28px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.04)); pointer-events: none; }
-.card:nth-child(1) {
-  --ol: transparent; color: #24482F; border-color: #FFC24A #F2A22A #D98418 #F2A22A;
-  background: linear-gradient(100deg, #C7EBBE 0%, #E6EFB6 45%, #F8E29C 100%);
-  box-shadow: inset 0 0 0 2px rgba(255,238,170,.9), inset 0 0 16px rgba(255,226,120,.85), 0 0 10px rgba(246,166,35,.4), 0 8px 14px rgba(0,0,0,.28);
+.sign h2 { --outline: #467F32; }
+.screen.fx {
+  background: linear-gradient(112deg, transparent 6%, rgba(255,250,190,.30) 18%, transparent 30%, rgba(255,250,190,.2) 44%, transparent 56%);
 }
-.card:nth-child(2) {
-  --ol: #0A4A66; color: #fff; border-color: #6ADAF2 #2C7BDC #1B4DA6 #2C7BDC;
-  background: radial-gradient(circle at 26% 50%, rgba(110,250,250,.8) 0, transparent 38%), linear-gradient(100deg, #1B84BE 0%, #17A5B6 48%, #0C6A93 100%);
-  box-shadow: inset 0 0 0 2px rgba(255,222,140,.8), inset 0 0 18px rgba(120,215,255,.7), 0 8px 14px rgba(0,0,0,.3);
+
+.card { position: relative; width: var(--card-w); padding: 0; background: none; }
+.card + .card { margin-top: calc(var(--card-w) * var(--card-tuck) * -1); }
+.card img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 7px rgba(0,0,0,.3)); }
+.card { --hover-scale: 1.03; --hover-speed: .8s; transition: transform var(--hover-speed) cubic-bezier(.2, .9, .3, 1.3); }
+@media (hover: hover) {
+  .card:hover { transform: scale(var(--hover-scale)); z-index: 2; }
+  .card:hover:active { transform: translateY(2px) scale(.97); }
 }
-.card:nth-child(3) {
-  --ol: #6B2A10; color: #FFEFD0; border-color: #FFD76E #F2B23C #D88A1B #F2B23C;
-  background: linear-gradient(100deg, #C9481F 0%, #E8742E 48%, #B2361D 100%);
-  box-shadow: inset 0 0 0 2px rgba(255,226,140,.85), inset 0 0 16px rgba(255,200,100,.55), 0 0 12px rgba(255,194,61,.55), 0 8px 14px rgba(0,0,0,.3);
-}
-.card:nth-child(2) .cardTitle, .card:nth-child(3) .cardTitle {
-  color: #FFE9A6;
-  text-shadow: -2px 0 var(--ol), 2px 0 var(--ol), 0 -2px var(--ol), 0 2px var(--ol), -1.5px -1.5px var(--ol), 1.5px -1.5px var(--ol), -1.5px 1.5px var(--ol), 1.5px 1.5px var(--ol), 0 4px 4px rgba(0,0,0,.35);
-}
-.card:nth-child(2) .cardName, .card:nth-child(3) .cardName { text-shadow: 0 2px 3px rgba(0,0,0,.45); }
-.card:nth-child(1) .cardTitle { text-shadow: 0 1px 0 rgba(255,255,255,.75); }
-.cardTitle, .cardName { position: relative; z-index: 1; }
-.cardTitle { font-size: clamp(26px, 7.6vw, 32px); font-weight: 900; line-height: 1.1; }
-.cardName { font-size: clamp(16px, 4.8vw, 19px); font-weight: 700; }
-.deco { position: absolute; width: clamp(62px, 21vw, 92px); height: auto; pointer-events: none; }
-.deco.tr { top: -2px; right: -2px; }
-.deco.bl { bottom: -2px; left: -2px; }
+.cardText { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cardTitle { font-size: clamp(22px, min(6.8vw, 4vh), 30px); font-weight: 900; line-height: 1.1; }
+.cardName { font-size: clamp(14px, min(4.2vw, 2.3vh), 17px); font-weight: 900; }
 
 .ic { display: inline-block; flex: none; width: 1.25em; height: 1.25em; margin-right: 8px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .arrow .ic { margin: 0; width: 1em; height: 1em; }

@@ -18,10 +18,10 @@ const fragmentShader = `
     vec3 dir = normalize(vDir);
     vec3 col = mix(uHorizon, uTop, smoothstep(-0.05, 0.4, dir.y));
     float d = max(dot(dir, uSunDir), 0.0);
-    col += vec3(1.0, 0.93, 0.7) * pow(d, 60.0) * 0.35 * uSun;
-    col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.9992, 0.9996, d) * uSun);
+    col += vec3(1.0, 0.93, 0.7) * pow(d, 60.0) * 0.35 * uSun;   // мягкое сияние вокруг солнца
+    col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.9992, 0.9996, d) * uSun);   // сам диск
     gl_FragColor = vec4(col, 1.0);
-    #include <colorspace_fragment>
+    #include <colorspace_fragment>   // перевод цвета в тот вид, в котором его показывает экран
   }`;
 
 export function createSky(scene) {
