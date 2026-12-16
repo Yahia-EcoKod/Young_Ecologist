@@ -201,7 +201,7 @@ html, body {
 .arrow .ic-house { color: #fff; }
 
 .hudTop { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 10px; right: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.hudLeft { display: flex; align-items: center; gap: 6px; }
+.hudLeft { display: flex; align-items: center; gap: 10px; }
 .pill {
   display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box;
   height: clamp(34px, 9.6vw, 40px); padding: 0 clamp(8px, 2.8vw, 12px); border-radius: 999px;
@@ -262,7 +262,8 @@ html, body {
 
 .pill.bump { animation: bump .3s ease-out; }
 @keyframes bump { 40% { transform: scale(1.18); } }
-
+/* Очки при «подпрыгивании» растут вправо от кнопки «домой», а не во все стороны */
+#scorePill { transform-origin: left center; min-width: 4.4em; justify-content: center; font-variant-numeric: tabular-nums; }
 .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .flash.good { background: radial-gradient(ellipse at center, transparent 50%, rgba(63,160,64,.6) 100%); animation: flashOut .55s ease-out; }
 .flash.bad { background: radial-gradient(ellipse at center, transparent 50%, rgba(224,103,91,.65) 100%); animation: flashOut .55s ease-out; }
